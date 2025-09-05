@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CommentTree</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .search-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        .search-input {
+            width: 300px;
+            padding: 8px;
+            margin-right: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .search-btn {
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .search-btn:hover {
+            background-color: #0056b3;
+        }
+        .comment-form {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .form-textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        .submit-btn {
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .submit-btn:hover {
+            background-color: #218838;
+        }
+        .comment {
+            margin-bottom: 15px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #fff;
+        }
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .comment-author {
+            font-weight: bold;
+            color: #333;
+        }
+        .comment-date {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .comment-text {
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .comment-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 0.8em;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .reply-btn {
+            background-color: #17a2b8;
+            color: white;
+        }
+        .reply-btn:hover {
+            background-color: #138496;
+        }
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        .delete-btn:hover {
+            background-color: #c82333;
+        }
+        .nested-comments {
+            margin-left: 30px;
+            margin-top: 15px;
+            border-left: 2px solid #dee2e6;
+            padding-left: 15px;
+        }
+        .reply-form {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            margin-left: 20px;
+        }
+        .pagination {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .pagination button {
+            padding: 5px 10px;
+            margin: 0 5px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .pagination button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .sort-controls {
+            margin: 10px 0;
+        }
+        .sort-select {
+            padding: 5px;
+            margin: 0 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CommentTree</h1>
+        
+        <!-- Поиск -->
+        <div class="search-section">
+            <input type="text" id="searchInput" class="search-input" placeholder="Поиск по комментариям...">
+            <button onclick="searchComments()" class="search-btn">Найти</button>
+            <button onclick="loadComments()" class="search-btn">Сбросить</button>
+            
+            <div class="sort-controls">
+                <label>Сортировка:</label>
+                <select id="sortField" class="sort-select">
+                    <option value="created_at">Дата</option>
+                    <option value="author">Автор</option>
+                </select>
+                <select id="sortOrder" class="sort-select">
+                    <option value="desc">По убыванию</option>
+                    <option value="asc">По возрастанию</option>
+                </select>
+                <label>Элементов на странице:</label>
+                <select id="limitSelect" class="sort-select">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Форма добавления комментария -->
+        <div class="comment-form">
+            <h3>Добавить комментарий</h3>
+            <form id="commentForm">
+                <div class="form-group">
+                    <input type="text" id="author" class="form-input" placeholder="Ваше имя" required>
+                </div>
+                <div class="form-group">
+                    <textarea id="text" class="form-textarea" placeholder="Текст комментария" required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Добавить комментарий</button>
+            </form>
+        </div>
+
+        <!-- Список комментариев -->
+        <div id="commentsList"></div>
+        
+        <!-- Пагинация -->
+        <div id="pagination" class="pagination"></div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let currentPage = 1;
+        let totalPages = 1;
+
+        // Загрузка комментариев при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            loadComments();
+            
+            // Обработчик формы
+            document.getElementById('commentForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addComment();
+            });
+            
+            // Обработчики сортировки
+            document.getElementById('sortField').addEventListener('change', () => loadComments());
+            document.getElementById('sortOrder').addEventListener('change', () => loadComments());
+            document.getElementById('limitSelect').addEventListener('change', () => loadComments());
+        });
+
+        // Загрузка комментариев
+        async function loadComments(page = 1) {
+            try {
+                currentPage = page;
+                const searchTerm = document.getElementById('searchInput').value.trim();
+                const sortField = document.getElementById('sortField').value;
+                const sortOrder = document.getElementById('sortOrder').value;
+                const limit = document.getElementById('limitSelect').value;
+
+                let url = `${API_BASE}/comments?page=${page}&limit=${limit}&sort=${sortField}&order=${sortOrder}`;
+                
+                if (searchTerm) {
+                    url += `&search=${encodeURIComponent(searchTerm)}`;
+                }
+
+                const response = await fetch(url);
+                const comments = await response.json();
+                
+                renderComments(comments);
+                updatePagination();
+            } catch (error) {
+                console.error('Ошибка загрузки комментариев:', error);
+            }
+        }
+
+        // Поиск комментариев
+        async function searchComments() {
+            currentPage = 1;
+            loadComments(1);
+        }
+
+        // Добавление комментария
+        async function addComment(parentId = null) {
+            const author = document.getElementById('author').value;
+            const text = document.getElementById('text').value;
+
+            if (!author || !text) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/comments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        parent_id: parentId,
+                        author: author,
+                        text: text
+                    })
+                });
+
+                if (response.ok) {
+                    // Очистка формы
+                    document.getElementById('author').value = '';
+                    document.getElementById('text').value = '';
+                    
+                    // Перезагрузка комментариев
+                    loadComments(currentPage);
+                }
+            } catch (error) {
+                console.error('Ошибка добавления комментария:', error);
+            }
+        }
+
+        // Удаление комментария
+        async function deleteComment(id) {
+            if (!confirm('Вы уверены, что хотите удалить этот комментарий и все вложенные?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/comments/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    loadComments(currentPage);
+                }
+            } catch (error) {
+                console.error('Ошибка удаления комментария:', error);
+            }
+        }
+
+        // Ответ на комментарий
+        function replyTo(parentId, author) {
+            // Создаем форму ответа
+            const replyFormId = `replyForm-${parentId}`;
+            
+            // Если форма уже существует, удаляем её
+            const existingForm = document.getElementById(replyFormId);
+            if (existingForm) {
+                existingForm.remove();
+                return;
+            }
+
+            const replyForm = document.createElement('div');
+            replyForm.id = replyFormId;
+            replyForm.className = 'reply-form';
+            replyForm.innerHTML = `
+                <h4>Ответ ${author ? `для ${author}` : ''}</h4>
+                <form onsubmit="submitReply(event, ${parentId})">
+                    <div class="form-group">
+                        <input type="text" id="replyAuthor-${parentId}" class="form-input" placeholder="Ваше имя" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="replyText-${parentId}" class="form-textarea" placeholder="Текст ответа" required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Ответить</button>
+                    <button type="button" onclick="cancelReply(${parentId})">Отмена</button>
+                </form>
+            `;
+
+            // Добавляем форму после комментария
+            const commentElement = document.querySelector(`[data-comment-id="${parentId}"]`);
+            if (commentElement) {
+                commentElement.appendChild(replyForm);
+            }
+        }
+
+        // Отправка ответа
+        async function submitReply(event, parentId) {
+            event.preventDefault();
+            
+            const author = document.getElementById(`replyAuthor-${parentId}`).value;
+            const text = document.getElementById(`replyText-${parentId}`).value;
+
+            if (!author || !text) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/comments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        parent_id: parentId,
+                        author: author,
+                        text: text
+                    })
+                });
+
+                if (response.ok) {
+                    // Удаляем форму ответа
+                    cancelReply(parentId);
+                    // Перезагрузка комментариев
+                    loadComments(currentPage);
+                }
+            } catch (error) {
+                console.error('Ошибка добавления ответа:', error);
+            }
+        }
+
+        // Отмена ответа
+        function cancelReply(parentId) {
+            const replyForm = document.getElementById(`replyForm-${parentId}`);
+            if (replyForm) {
+                replyForm.remove();
+            }
+        }
+
+        // Рендер комментариев
+        function renderComments(comments) {
+            const container = document.getElementById('commentsList');
+            container.innerHTML = '';
+
+            if (comments.length === 0) {
+                container.innerHTML = '<p>Комментариев нет.</p>';
+                return;
+            }
+
+            comments.forEach(comment => {
+                const commentElement = createCommentElement(comment, 0);
+                container.appendChild(commentElement);
+            });
+        }
+
+        // Рекурсивный рендер комментариев с вложенностью
+        function renderNestedComments(comments, parentElement, level) {
+            comments.forEach(comment => {
+                const commentElement = createCommentElement(comment, level);
+                parentElement.appendChild(commentElement);
+                
+                // Рекурсивно рендерим детей
+                if (comment.children && comment.children.length > 0) {
+                    const childrenContainer = document.createElement('div');
+                    childrenContainer.className = 'nested-comments';
+                    commentElement.appendChild(childrenContainer);
+                    renderNestedComments(comment.children, childrenContainer, level + 1);
+                }
+            });
+        }
+
+        // Создание элемента комментария
+        function createCommentElement(comment, level) {
+            const div = document.createElement('div');
+            div.className = 'comment';
+            div.setAttribute('data-comment-id', comment.id);
+
+            const formattedDate = new Date(comment.created_at).toLocaleString('ru-RU');
+
+            div.innerHTML = `
+                <div class="comment-header">
+                    <span class="comment-author">${comment.author}</span>
+                    <span class="comment-date">${formattedDate}</span>
+                </div>
+                <div class="comment-text">${comment.text}</div>
+                <div class="comment-actions">
+                    <button class="action-btn reply-btn" onclick="replyTo(${comment.id}, '${comment.author}')">Ответить</button>
+                    <button class="action-btn delete-btn" onclick="deleteComment(${comment.id})">Удалить</button>
+                </div>
+                <div class="nested-comments-container"></div>
+            `;
+
+            // Применяем вложенность
+            div.style.marginLeft = (level * 20) + 'px';
+
+            // Рендерим детей если они есть
+            if (comment.children && comment.children.length > 0) {
+                const childrenContainer = document.createElement('div');
+                childrenContainer.className = 'nested-comments';
+                div.appendChild(childrenContainer);
+                renderNestedComments(comment.children, childrenContainer, level + 1);
+            }
+
+            return div;
+        }
+
+        // Обновление пагинации
+        function updatePagination() {
+            // В реальной реализации здесь была бы логика пагинации
+            // Пока просто показываем номер страницы
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = `
+                <span>Страница ${currentPage}</span>
+            `;
+        }
+    </script>
+</body>
+</html>
